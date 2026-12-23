@@ -77,6 +77,31 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   el.addEventListener('mouseleave',()=>el.style.transform='')});
 }else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
 
+// __ORDER_MSG_START__
+function buildSingleOrderMessage(name,variant,price,deal){
+ const what=deal?('this deal: '+name):name;
+ const varPart=variant?(' ('+variant+')'):'';
+ return 'Assalamualaikum FULL FLAME! I would like to order: '+what+varPart+' — Rs. '+Number(price).toLocaleString()+'. Please confirm. Thank you!'}
+// __ORDER_MSG_END__
+function selectedVariant(card){
+ const pill=card.querySelector('.varbtn.on');
+ if(pill)return{variant:pill.dataset.variant,price:+pill.dataset.price};
+ const sel=card.querySelector('select');
+ if(sel)return{variant:sel.value,price:+sel.selectedOptions[0].dataset.price};
+ return null}
+function syncCard(card){
+ const chosen=selectedVariant(card);if(!chosen)return;
+ const pr=card.querySelector('.pr');if(pr)pr.textContent='Rs. '+chosen.price.toLocaleString();
+ const link=card.querySelector('[data-order]');
+ if(link)link.href='https://wa.me/923459036450?text='+encodeURIComponent(
+  buildSingleOrderMessage(link.dataset.order,chosen.variant,chosen.price,link.dataset.deal==='1'))}
+document.querySelectorAll('.item').forEach(card=>{
+ card.querySelectorAll('.varbtn').forEach(btn=>btn.onclick=()=>{
+  card.querySelectorAll('.varbtn').forEach(b=>{b.classList.toggle('on',b===btn);b.setAttribute('aria-pressed',b===btn?'true':'false')});
+  syncCard(card)});
+ const sel=card.querySelector('select');if(sel)sel.addEventListener('change',()=>syncCard(card));
+ syncCard(card)});
+
 let cart=JSON.parse(localStorage.getItem('ff-cart')||'[]');
 const drawer=document.getElementById('drawer'),rows=document.getElementById('crows'),tot=document.getElementById('ctotal'),cnt=document.getElementById('ccount');
 function save(){localStorage.setItem('ff-cart',JSON.stringify(cart));render()}
@@ -86,7 +111,7 @@ function render(){cnt.textContent=cart.reduce((a,c)=>a+c.qty,0);
  const cb=document.getElementById('checkoutBtn');if(cb)cb.disabled=!cart.length}
 function chg(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);save()}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sel=b.closest('.item').querySelector('select');
- const variant=sel?sel.value:'Regular',price=sel?+sel.selectedOptions[0].dataset.price:+b.dataset.price,name=b.dataset.add;
+ const variant=sel?sel.value:(b.dataset.variant||'Regular'),price=sel?+sel.selectedOptions[0].dataset.price:+b.dataset.price,name=b.dataset.add;
  const ex=cart.find(c=>c.name===name&&c.variant===variant);
  if(ex)ex.qty++;else cart.push({name,variant,price,qty:1});save();
  b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to Cart',1200)});

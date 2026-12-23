@@ -33,4 +33,29 @@
 </div></footer>
 <a class="float-wa" href="https://wa.me/923459036450?text=Assalamualaikum%20FULL%20FLAME%21%20I%20would%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp</a><script>
 document.querySelectorAll('.links a').forEach(a=>{if(location.pathname.endsWith(a.getAttribute('href')))a.classList.add('on')});
+
+// __ORDER_MSG_START__
+function buildSingleOrderMessage(name,variant,price,deal){
+ const what=deal?('this deal: '+name):name;
+ const varPart=variant?(' ('+variant+')'):'';
+ return 'Assalamualaikum FULL FLAME! I would like to order: '+what+varPart+' — Rs. '+Number(price).toLocaleString()+'. Please confirm. Thank you!'}
+// __ORDER_MSG_END__
+function selectedVariant(card){
+ const pill=card.querySelector('.varbtn.on');
+ if(pill)return{variant:pill.dataset.variant,price:+pill.dataset.price};
+ const sel=card.querySelector('select');
+ if(sel)return{variant:sel.value,price:+sel.selectedOptions[0].dataset.price};
+ return null}
+function syncCard(card){
+ const chosen=selectedVariant(card);if(!chosen)return;
+ const pr=card.querySelector('.pr');if(pr)pr.textContent='Rs. '+chosen.price.toLocaleString();
+ const link=card.querySelector('[data-order]');
+ if(link)link.href='https://wa.me/923459036450?text='+encodeURIComponent(
+  buildSingleOrderMessage(link.dataset.order,chosen.variant,chosen.price,link.dataset.deal==='1'))}
+document.querySelectorAll('.item').forEach(card=>{
+ card.querySelectorAll('.varbtn').forEach(btn=>btn.onclick=()=>{
+  card.querySelectorAll('.varbtn').forEach(b=>{b.classList.toggle('on',b===btn);b.setAttribute('aria-pressed',b===btn?'true':'false')});
+  syncCard(card)});
+ const sel=card.querySelector('select');if(sel)sel.addEventListener('change',()=>syncCard(card));
+ syncCard(card)});
 </script></body></html>

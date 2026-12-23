@@ -90,6 +90,10 @@ body.tier1 .reveal{opacity:1;transform:none;transition:none}
 .mcard .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mcard .act select{flex:1;min-width:0}
 .mcard .order{flex:1;text-align:center;padding:10px 13px;font-size:.85rem}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.varbtn{background:var(--card);border:1px solid var(--line);color:var(--mut);font-weight:800;font-size:.78rem;padding:7px 11px;border-radius:999px;cursor:pointer;font-family:inherit}
+.varbtn:hover{border-color:var(--gold);color:var(--gold)}
+.varbtn.on{background:linear-gradient(135deg,var(--red2),var(--red));border-color:var(--red);color:#fff}
 @media(max-width:720px){.menu-grid{grid-template-columns:repeat(2,1fr);gap:12px}.mcard .pad{padding:11px}.mcard b{font-size:.92rem}.mcard .pr{font-size:.86rem}}
 @media(max-width:720px){.links{gap:11px;font-size:.85rem}.about{grid-template-columns:1fr}.hero-in{padding:60px 0 54px}.item{align-items:flex-start}.chip{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
