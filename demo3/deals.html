@@ -47,11 +47,45 @@
 <p>Qabristan Road Near Markazi Jamia Masjid, Basti Wah Cantt<br>Order: 0345-9036450 · 0345-9037340 · 051-7240888</p>
 <span class="pkg">Demo Website — Full Premium Package</span>
 </div></footer>
-<a class="float-wa" href="https://wa.me/923459036450?text=Assalamualaikum%20FULL%20FLAME%21%20Mujhe%20order%20karna%20hai." target="_blank" rel="noopener">Order on WhatsApp</a><button class="cartbtn" id="openCart">Cart (<span id="ccount">0</span>)</button>
+<a class="float-wa" href="https://wa.me/923459036450?text=Assalamualaikum%20FULL%20FLAME%21%20Mujhe%20order%20karna%20hai." target="_blank" rel="noopener">Order on WhatsApp</a><style>
+.co-field{margin-bottom:14px}.co-field label{display:block;font-weight:800;font-size:.88rem;margin-bottom:6px;color:var(--gold)}
+.co-field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--cream);font-size:1rem;font-family:inherit}
+.co-field input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.err{display:none;color:#ff8a80;font-size:.82rem;font-weight:700;margin-top:5px}
+.pay{display:grid;gap:9px;margin-bottom:18px}
+.pay label{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+.pay input{accent-color:var(--red);width:18px;height:18px;flex:none}
+.pay label:has(input:checked){border-color:var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.backlink{background:none;border:0;color:var(--gold);font-weight:800;cursor:pointer;padding:0 0 12px;font-size:.92rem}
+</style>
+<button class="cartbtn" id="openCart">Cart (<span id="ccount">0</span>)</button>
 <div class="drawer" id="drawer"><div class="shade" id="closeCart"></div><div class="panel">
+<div id="cartStep">
 <h2 class="serif" style="margin-bottom:8px">Your Order</h2><div id="crows"></div>
 <p style="margin:16px 0">Total: <b class="price" id="ctotal">Rs. 0</b></p>
-<button class="btn wa" id="sendCart" style="width:100%">Send Order on WhatsApp</button>
+<button class="btn" id="checkoutBtn" style="width:100%">Checkout</button>
+</div>
+<div id="checkoutStep" style="display:none">
+<button class="backlink" id="backCart">← Back to Cart</button>
+<h2 class="serif" style="margin-bottom:4px">Checkout</h2>
+<p style="color:var(--mut);font-size:.9rem;margin-bottom:18px">Details likh dein — order WhatsApp par tayyar message ke saath jayega, alag se type nahi karna parega.</p>
+<div class="co-field"><label for="co-name">Name *</label>
+<input id="co-name" type="text" autocomplete="name" placeholder="Apna naam"><small class="err" id="err-name"></small></div>
+<div class="co-field"><label for="co-address">Address *</label>
+<input id="co-address" type="text" autocomplete="street-address" placeholder="Ghar / street address"><small class="err" id="err-address"></small></div>
+<div class="co-field"><label for="co-phone">Phone Number *</label>
+<input id="co-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="03XX-XXXXXXX"><small class="err" id="err-phone"></small></div>
+<div class="co-field"><label for="co-location">Order Location</label>
+<input id="co-location" type="text" placeholder="Kahan mangwana hai? Area / landmark"></div>
+<div class="co-field"><label>Payment Method</label>
+<div class="pay">
+<label><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label>
+<label><input type="radio" name="payment" value="EasyPaisa"> EasyPaisa</label>
+<label><input type="radio" name="payment" value="JazzCash"> JazzCash</label>
+</div></div>
+<button class="btn wa" id="placeOrder" style="width:100%">Place Order on WhatsApp</button>
+</div>
 </div></div><script>
 document.querySelectorAll('.links a').forEach(a=>{if(location.pathname.endsWith(a.getAttribute('href')))a.classList.add('on')});
 
@@ -69,19 +103,53 @@ const drawer=document.getElementById('drawer'),rows=document.getElementById('cro
 function save(){localStorage.setItem('ff-cart',JSON.stringify(cart));render()}
 function render(){cnt.textContent=cart.reduce((a,c)=>a+c.qty,0);
  rows.innerHTML=cart.length?cart.map((c,i)=>`<div class="crow"><div><b>${c.name}</b><br><small>${c.variant} · Rs. ${c.price.toLocaleString()}</small><div class="qty"><button onclick="chg(${i},-1)">−</button> ${c.qty} <button onclick="chg(${i},1)">+</button></div></div><b class="price">Rs. ${(c.price*c.qty).toLocaleString()}</b></div>`).join(''):'<p style="color:var(--mut)">Cart khaali hai. Menu se items add karein.</p>';
- tot.textContent='Rs. '+cart.reduce((a,c)=>a+c.price*c.qty,0).toLocaleString()}
+ tot.textContent='Rs. '+cart.reduce((a,c)=>a+c.price*c.qty,0).toLocaleString();
+ const cb=document.getElementById('checkoutBtn');if(cb)cb.disabled=!cart.length}
 function chg(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);save()}
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sel=b.closest('.item').querySelector('select');
  const variant=sel?sel.value:'Regular',price=sel?+sel.selectedOptions[0].dataset.price:+b.dataset.price,name=b.dataset.add;
  const ex=cart.find(c=>c.name===name&&c.variant===variant);
  if(ex)ex.qty++;else cart.push({name,variant,price,qty:1});save();
  b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to Cart',1200)});
-document.getElementById('openCart').onclick=()=>drawer.classList.add('open');
+document.getElementById('openCart').onclick=()=>{showStep(1);drawer.classList.add('open')};
 document.getElementById('closeCart').onclick=()=>drawer.classList.remove('open');
-document.getElementById('sendCart').onclick=()=>{if(!cart.length)return;
+// __MSG_START__
+function buildOrderMessage(cart,cust){
  const lines=cart.map(c=>`• ${c.name} (${c.variant}) x${c.qty} — Rs. ${(c.price*c.qty).toLocaleString()}`);
  const total=cart.reduce((a,c)=>a+c.price*c.qty,0);
- location.href='https://wa.me/923459036450?text='+encodeURIComponent('Assalamualaikum FULL FLAME! Mera order:\n'+lines.join('\n')+'\nTotal: Rs. '+total.toLocaleString())};
+ return ['Assalamualaikum FULL FLAME! New Order','----------------',
+  'Name: '+cust.name,'Address: '+cust.address,'Phone: '+cust.phone,
+  'Delivery Location: '+(cust.location||'-'),'Payment: '+cust.payment,'----------------',
+  'Order:',...lines,'----------------','Total: Rs. '+total.toLocaleString(),
+  'Please confirm my order. Shukriya!'].join('\n')}
+function validPhone(p){const d=p.replace(/[\s-]/g,'');return /^(\+92|92|0)3\d{9}$/.test(d)||/^\d{10,13}$/.test(d.replace(/^\+/,''))}
+// __MSG_END__
+const step1=document.getElementById('cartStep'),step2=document.getElementById('checkoutStep');
+function showStep(n){step1.style.display=n===1?'':'none';step2.style.display=n===2?'':'none';
+ drawer.querySelector('.panel').scrollTop=0;
+ if(n===2){const c=JSON.parse(localStorage.getItem('ff-customer')||'{}');
+  ['name','address','phone','location'].forEach(k=>{if(c[k])document.getElementById('co-'+k).value=c[k]});
+  if(c.payment)document.querySelectorAll('input[name=payment]').forEach(r=>r.checked=r.value===c.payment);
+  document.getElementById('co-name').focus()}}
+document.getElementById('checkoutBtn').onclick=()=>{if(cart.length)showStep(2)};
+document.getElementById('backCart').onclick=()=>showStep(1);
+function fieldErr(k,msg){const e=document.getElementById('err-'+k),i=document.getElementById('co-'+k);
+ e.textContent=msg||'';e.style.display=msg?'block':'none';i.setAttribute('aria-invalid',msg?'true':'false');
+ i.style.borderColor=msg?'var(--red2)':'';return !msg}
+document.getElementById('placeOrder').onclick=()=>{
+ if(!cart.length){showStep(1);return}
+ const cust={name:document.getElementById('co-name').value.trim(),
+  address:document.getElementById('co-address').value.trim(),
+  phone:document.getElementById('co-phone').value.trim(),
+  location:document.getElementById('co-location').value.trim(),
+  payment:document.querySelector('input[name=payment]:checked').value};
+ let ok=true;
+ ok=fieldErr('name',cust.name.length<2?'Apna naam likhein (name required)':'')&&ok;
+ ok=fieldErr('address',!cust.address?'Address likhein (address required)':'')&&ok;
+ ok=fieldErr('phone',!cust.phone?'Phone number likhein (phone required)':validPhone(cust.phone)?'':'Sahi phone number likhein, masalan 03XX-XXXXXXX')&&ok;
+ if(!ok){drawer.querySelector('[aria-invalid=true]').focus();return}
+ localStorage.setItem('ff-customer',JSON.stringify(cust));
+ location.href='https://wa.me/923459036450?text='+encodeURIComponent(buildOrderMessage(cart,cust))};
 render();
 // hero slideshow + parallax-lite
 const slides=document.querySelectorAll('.slides img');let si=0;
